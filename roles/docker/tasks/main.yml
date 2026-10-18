@@ -1,0 +1,18 @@
+---
+# tasks file for docker
+
+- name: Create keyrings
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '755'
+
+- name: Download Docker's public signing key
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: 'a+r'
+
+- name: Add Docker repo
+  ansible.builtin.deb822_repository:
+    name: docker

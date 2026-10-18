@@ -1,0 +1,16 @@
+---
+# tasks file for update
+
+- name: Update repos and download packages
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: true
+    
+- name: Check for reboot
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: reboot_status
+
+- name: Conditional reboot
+  ansible.builtin.reboot:
+  when: reboot_status.stat.exists

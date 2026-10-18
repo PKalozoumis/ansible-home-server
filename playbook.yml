@@ -1,0 +1,22 @@
+- name: Server configuration
+  hosts: server_vm
+  become: true
+  tasks:
+    - name: Update the system
+      ansible.builtin.include_role:
+        name: update
+
+    - name: Install basic packages
+      ansible.builtin.apt:
+        name:
+          - git
+          - lm-sensors
+          - build-essential
+          - ca-certificates
+          - curl
+
+        state: present
+
+    - name: Install Docker
+      ansible.builtin.include_role:
+        name: docker

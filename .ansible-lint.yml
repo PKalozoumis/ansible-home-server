@@ -1,0 +1,4 @@
+skip_list:
+  - yaml[trailing-spaces]
+  - yaml[new-line-at-end-of-file]
+  - var-naming[no-role-prefix]
