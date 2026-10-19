@@ -43,3 +43,10 @@
       - docker-buildx-plugin
       - docker-compose-plugin
     state: present
+
+- name: Change Docker's logging backend
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    content: "{{ {'log-driver': 'journald'} | to_nice_json}}\n"
+    mode: "644"
+  notify: Restart docker

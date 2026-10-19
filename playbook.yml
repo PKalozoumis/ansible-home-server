@@ -6,7 +6,7 @@
       ansible.builtin.include_role:
         name: update
 
-    - name: Install basic packages
+    - name: Install basic apt packages
       ansible.builtin.apt:
         name:
           - git
@@ -14,9 +14,36 @@
           - build-essential
           - ca-certificates
           - curl
-
         state: present
+
+    - name: Install basic snap packages
+      community.general.snap:
+        name:
+          - htop
 
     - name: Install Docker
       ansible.builtin.include_role:
         name: docker
+
+      #-----------------------------------------------------------------------
+
+    - name: Get current target
+      ansible.builtin.command: systemctl get-default
+      register: current_target
+
+    - name: Disable UI now
+      ansible.builtin.command: systemctl isolate multi-user.target
+      when: current_target.stdout == "graphical.target"
+
+    - name: Disable UI on startup
+      ansible.builtin.command: systemctl set-default multi-user.target
+      when: current_target.stdout == "graphical.target"
+
+      #-----------------------------------------------------------------------
+
+    - name: Install Docker
+      ansible.builtin.include_role:
+        name: noip
+
+  vars_files:
+  - secrets.yml

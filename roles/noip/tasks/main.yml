@@ -1,0 +1,19 @@
+---
+# tasks file for noip
+
+- name: Download latest NOIP client
+  ansible.builtin.get_url:
+    url: https://www.noip.com/download/linux/latest
+    dest: /tmp/noip
+    mode: 644
+
+- name: Unzip
+  ansible.builtin.unarchive:
+    src: /tmp/noip
+    dest: /tmp
+    remote_src: true
+  register: testdata
+
+- name: Debug
+  ansible.builtin.debug:
+    msg: "{{testdata.dest}}"
