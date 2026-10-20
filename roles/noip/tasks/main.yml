@@ -1,19 +1,20 @@
 ---
 # tasks file for noip
 
-- name: Download latest NOIP client
-  ansible.builtin.get_url:
-    url: https://www.noip.com/download/linux/latest
-    dest: /tmp/noip
-    mode: 644
+- name: Make No-IP directory
+  ansible.builtin.file:
+    path: /srv/docker/noip-duc/
+    state: directory
+    owner: "{{config.user}}"
+    mode: '744'
 
-- name: Unzip
-  ansible.builtin.unarchive:
-    src: /tmp/noip
-    dest: /tmp
-    remote_src: true
-  register: testdata
+- name: Copy compose file
+  ansible.builtin.template:
+    src: ./docker/noip-duc/docker-compose.yml.j2
+    dest: /srv/docker/noip-duc/docker-compose.yml
+    owner: "{{config.user}}"
+    mode: '664'
 
-- name: Debug
-  ansible.builtin.debug:
-    msg: "{{testdata.dest}}"
+- name: Install NoIP
+  community.docker.docker_compose_v2:
+    project_src: /srv/docker/noip-duc

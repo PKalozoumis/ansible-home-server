@@ -1,0 +1,5 @@
+config:
+  user: kabuuris
+  domain: dista.net
+
+  disable_ui: true

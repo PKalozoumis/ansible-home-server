@@ -1,4 +1,0 @@
-cd roles
-ansible-galaxy role init $1
-rm -rf $1/meta $1/defaults $1/files $1/handlers $1/templates $1/tests $1/vars $1/README.md
-cd ..

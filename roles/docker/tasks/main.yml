@@ -50,3 +50,9 @@
     content: "{{ {'log-driver': 'journald'} | to_nice_json}}\n"
     mode: "644"
   notify: Restart docker
+
+- name: Add user to Docker group
+  ansible.builtin.user:
+    name: "{{config.user}}"
+    groups: docker
+    append: true

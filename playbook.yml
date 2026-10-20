@@ -1,7 +1,12 @@
+# noqa: internal-error
 - name: Server configuration
   hosts: server_vm
   become: true
   tasks:
+    - name: Desktop environment
+      ansible.builtin.include_role:
+        name: gui
+
     - name: Update the system
       ansible.builtin.include_role:
         name: update
@@ -25,25 +30,11 @@
       ansible.builtin.include_role:
         name: docker
 
-      #-----------------------------------------------------------------------
-
-    - name: Get current target
-      ansible.builtin.command: systemctl get-default
-      register: current_target
-
-    - name: Disable UI now
-      ansible.builtin.command: systemctl isolate multi-user.target
-      when: current_target.stdout == "graphical.target"
-
-    - name: Disable UI on startup
-      ansible.builtin.command: systemctl set-default multi-user.target
-      when: current_target.stdout == "graphical.target"
-
-      #-----------------------------------------------------------------------
-
-    - name: Install Docker
+    - name: Install No-IP
       ansible.builtin.include_role:
         name: noip
 
   vars_files:
-  - secrets.yml
+  - secret/sudo-password-secret.yml
+  - secret/secrets.yml
+  - config.yml

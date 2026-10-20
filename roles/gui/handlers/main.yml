@@ -1,0 +1,13 @@
+# noqa: no-changed-when
+- name: Enable UI on startup
+  ansible.builtin.command: systemctl set-default graphical.target
+  when:
+    - not config.disable_ui
+    - current_target.stdout == "multi-user.target"
+
+# noqa: no-changed-when
+- name: Disable UI on startup
+  ansible.builtin.command: systemctl set-default multi-user.target
+  when:
+    - config.disable_ui
+    - current_target.stdout == "graphical.target"
