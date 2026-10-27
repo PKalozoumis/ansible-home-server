@@ -1,0 +1,53 @@
+---
+# tasks file for tailscale
+
+- name: Check if Tailscale is installed
+  ansible.builtin.stat:
+    path: /usr/bin/tailscale
+  register: tailscale_status
+
+- name: Install Tailscale
+  when: tailscale_status.stat.isreg is defined and tailscale_status.stat.isreg
+  block:
+    - name: Download install script
+      ansible.builtin.get_url:
+        url: https://tailscale.com/install.sh
+        dest: /tmp/tailscale.sh
+        mode: '700'
+
+    - name: Run install script
+      ansible.builtin.command:
+        cmd: sh /tmp/tailscale.sh
+        creates: /usr/bin/tailscale
+
+- name: Generate API key
+  ansible.builtin.command: "./tailscale-keygen.sh device"
+  delegate_to: localhost
+  changed_when: false
+  register: tailscale_access_token
+  no_log: true
+
+- name: Check if device is in Tailnet
+  ansible.builtin.uri:
+    url: https://api.tailscale.com/api/v2/tailnet/-/devices
+    method: GET
+    headers:
+      Authorization: "Bearer {{tailscale_access_token.stdout}}"
+  register: response
+
+- name: Get Tailscale API key for devices
+  ansible.builtin.set_fact:
+    tailscale_devices: "{{ response.json.devices | map(attribute='hostname') | list }}"
+
+- name: Test
+  ansible.builtin.debug:
+    msg: "{{tailscale_devices}}"
+
+- name: Log into the Tailnet
+  block:
+    - name: Get Tailscale OAuth2 key
+      ansible.builtin.command: "./tailscale-keygen.sh auth" 
+      delegate_to: localhost
+      changed_when: false
+      register: tailscale_key
+      no_log: true
