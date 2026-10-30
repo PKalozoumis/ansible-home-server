@@ -7,7 +7,7 @@
   register: tailscale_status
 
 - name: Install Tailscale
-  when: tailscale_status.stat.isreg is defined and tailscale_status.stat.isreg
+  when: not (tailscale_status.stat.exists and tailscale_status.stat.isreg is defined and tailscale_status.stat.isreg)
   block:
     - name: Download install script
       ansible.builtin.get_url:
@@ -21,33 +21,52 @@
         creates: /usr/bin/tailscale
 
 - name: Generate API key
-  ansible.builtin.command: "./tailscale-keygen.sh device"
+  ansible.builtin.command: "./scripts/tailscale-keygen.sh device"
+  environment:
+    TS_DEVICE_ID: "{{secrets.tailscale.device_id}}"
+    TS_DEVICE_SECRET: "{{secrets.tailscale.device_secret}}"
   delegate_to: localhost
   changed_when: false
   register: tailscale_access_token
   no_log: true
 
-- name: Check if device is in Tailnet
+  #Check if device is in Tailet
+  #-----------------------------------------------------------------------------
+
+- name: Call Tailscale API for devices
   ansible.builtin.uri:
     url: https://api.tailscale.com/api/v2/tailnet/-/devices
     method: GET
     headers:
       Authorization: "Bearer {{tailscale_access_token.stdout}}"
   register: response
+  no_log: true
 
-- name: Get Tailscale API key for devices
+- name: Convert to list
   ansible.builtin.set_fact:
     tailscale_devices: "{{ response.json.devices | map(attribute='hostname') | list }}"
+  no_log: true
 
-- name: Test
-  ansible.builtin.debug:
-    msg: "{{tailscale_devices}}"
+  #-----------------------------------------------------------------------------
 
 - name: Log into the Tailnet
+  when: "ansible_facts.nodename not in tailscale_devices"
   block:
     - name: Get Tailscale OAuth2 key
-      ansible.builtin.command: "./tailscale-keygen.sh auth" 
+      ansible.builtin.command: "./scripts/tailscale-keygen.sh auth" 
+      environment:
+        TS_AUTH_ID: "{{secrets.tailscale.auth_id}}"
+        TS_AUTH_SECRET: "{{secrets.tailscale.auth_secret}}"
       delegate_to: localhost
       changed_when: false
       register: tailscale_key
+      no_log: true
+
+    - name: Register node to Tailnet
+      ansible.builtin.command:
+        argv:
+          - tailscale
+          - up
+          - --auth-key={{tailscale_key.stdout}}
+      changed_when: false
       no_log: true

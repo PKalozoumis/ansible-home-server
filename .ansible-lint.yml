@@ -3,3 +3,4 @@ skip_list:
   - yaml[new-line-at-end-of-file]
   - var-naming[no-role-prefix]
   - jinja[spacing]
+  - yaml[comments]

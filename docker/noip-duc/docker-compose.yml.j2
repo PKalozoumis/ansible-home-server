@@ -3,7 +3,7 @@ services:
     image: ghcr.io/noipcom/noip-duc:latest
     container_name: noip-duc
     environment:
-      - NOIP_USERNAME={{noip.username}}
-      - NOIP_PASSWORD={{noip.password}}
+      - NOIP_USERNAME={{secrets.noip.username}}
+      - NOIP_PASSWORD={{secrets.noip.password}}
       - NOIP_HOSTNAMES={{config.domain}}
     restart: unless-stopped

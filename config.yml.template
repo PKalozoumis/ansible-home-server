@@ -1,5 +1,8 @@
 config:
   user: kabuuris
-  domain: dista.net
+  domain: dista1.serveblog.net
 
   disable_ui: true
+
+  tailscale:
+    tags: tag:test
