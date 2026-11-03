@@ -1,0 +1,9 @@
+- name: Restart Caddy
+  community.docker.docker_compose_v2:
+    project_src: /srv/docker/caddy
+    state: restarted
+
+- name: Restart tailscaled
+  ansible.builtin.systemd:
+    name: tailscaled
+    state: restarted

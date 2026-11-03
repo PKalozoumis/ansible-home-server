@@ -1,0 +1,43 @@
+---
+# tasks file for caddy
+
+- name: Allow Caddy to access Tailscale certificates
+  ansible.builtin.lineinfile:
+    path: /etc/default/tailscaled
+    line: TS_PERMIT_CERT_UID=caddy
+    create: true
+    mode: '644'
+  notify: Restart tailscaled
+
+- name: Create Caddy directory
+  ansible.builtin.file:
+    path: /srv/docker/caddy/config
+    state: directory
+    owner: "{{config.user}}"
+    mode: '744'
+
+- name: Copy compose file
+  ansible.builtin.template:
+    src: ./docker/caddy/docker-compose.yml.j2
+    dest: /srv/docker/caddy/docker-compose.yml
+    owner: "{{config.user}}"
+    mode: '644'
+
+- name: Copy Caddyfile
+  ansible.builtin.template:
+    src: ./docker/caddy/Caddyfile.j2
+    dest: /srv/docker/caddy/config/Caddyfile
+    owner: "{{config.user}}"
+    mode: '644'
+  notify: Restart Caddy
+
+- name: Copy static page
+  ansible.builtin.copy:
+    src: ./docker/caddy/index.html
+    dest: /srv/docker/caddy/site
+    owner: "{{config.user}}"
+    mode: '644'
+
+- name: Install Caddy
+  community.docker.docker_compose_v2:
+    project_src: /srv/docker/caddy

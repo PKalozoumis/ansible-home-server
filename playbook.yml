@@ -38,6 +38,14 @@
       ansible.builtin.include_role:
         name: tailscale
 
+    - name: Install Caddy
+      ansible.builtin.include_role:
+        name: caddy
+
+    - name: Install Syncthing
+      ansible.builtin.include_role:
+        name: syncthing
+
   vars_files:
   - secret/sudo-password-secret.yml
   - secret/secrets.yml

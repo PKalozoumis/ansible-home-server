@@ -70,3 +70,12 @@
           - --auth-key={{tailscale_key.stdout}}
       changed_when: false
       no_log: true
+
+- name: Get Tailscale status
+  ansible.builtin.command: tailscale status --json
+  register: tailnet_status
+  changed_when: false
+
+- name: Set Tailnet domain fact
+  ansible.builtin.set_fact:
+    tailnet_domain: "{{ (tailnet_status.stdout | from_json).Self.DNSName | regex_replace('\\.$', '') }}"

@@ -1,0 +1,31 @@
+services:
+  syncthing:
+    image: syncthing/syncthing:latest
+    container_name: syncthing
+    ports:
+      - "{{config.syncthing.sync_protocol.port}}:{{config.syncthing.sync_protocol.port}}"
+    restart: unless-stopped
+    volumes:
+      - /srv/docker/syncthing:/var/syncthing
+    environment:
+      - STGUIADDRESS=0.0.0.0:{{config.syncthing.web.port}}
+    networks:
+      - caddy
+      - syncthing
+  syncthing-discovery:
+    image: syncthing/discosrv:latest
+    container_name: syncthing-discovery
+    volumes:
+      - /srv/docker/syncthing/stdiscosrv:/var/stdiscosrv
+    restart: unless-stopped
+    command: ["--http"]
+    networks:
+      - caddy
+      - syncthing
+networks:
+  caddy:
+    name: caddy
+    external: true
+  syncthing:
+    name: syncthing
+    driver: bridge

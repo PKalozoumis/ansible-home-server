@@ -1,8 +1,20 @@
 config:
   user: kabuuris
-  domain: dista1.serveblog.net
+  domain: kabuuris.serveblog.net
+  disable_ui: false
 
-  disable_ui: true
+  noip:
+    check_interval: 2m
 
   tailscale:
-    tags: tag:test
+    tags: tag:ansible-test
+
+  syncthing:
+    web:
+      name: syncthing
+      port: 8384
+    sync_protocol:
+      port: 22000
+    discovery:
+      name: syncthing-discovery
+      port: 8443 

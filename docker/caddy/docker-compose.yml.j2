@@ -1,0 +1,28 @@
+services:
+  caddy:
+    container_name: caddy
+    image: caddy:latest
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+      - "{{config.syncthing.web.caddy_port}}:{{config.syncthing.web.port}}"
+      - "{{config.syncthing.discovery.caddy_port}}:{{config.syncthing.discovery.port}}"
+    volumes:
+      - ./config:/etc/caddy
+      - ./site:/srv
+      - caddy_data:/data
+      - caddy_config:/config
+      - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
+    networks:
+      - caddy
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  caddy:
+    name: caddy
+    driver: bridge

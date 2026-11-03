@@ -6,4 +6,12 @@ services:
       - NOIP_USERNAME={{secrets.noip.username}}
       - NOIP_PASSWORD={{secrets.noip.password}}
       - NOIP_HOSTNAMES={{config.domain}}
+      - NOIP_CHECK_INTERVAL={{config.noip.check_interval}}
     restart: unless-stopped
+    networks:
+      - noip-duc
+
+networks:
+  noip-duc:
+    name: noip-duc
+    driver: bridge

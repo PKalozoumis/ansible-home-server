@@ -1,7 +1,7 @@
 ---
 # tasks file for noip
 
-- name: Make No-IP directory
+- name: Create No-IP directory
   ansible.builtin.file:
     path: /srv/docker/noip-duc/
     state: directory
@@ -13,7 +13,7 @@
     src: ./docker/noip-duc/docker-compose.yml.j2
     dest: /srv/docker/noip-duc/docker-compose.yml
     owner: "{{config.user}}"
-    mode: '664'
+    mode: '644'
 
 - name: Install NoIP
   community.docker.docker_compose_v2:
