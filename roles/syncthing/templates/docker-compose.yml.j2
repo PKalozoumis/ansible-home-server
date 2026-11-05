@@ -4,11 +4,14 @@ services:
     container_name: syncthing
     ports:
       - "{{config.syncthing.sync_protocol.port}}:{{config.syncthing.sync_protocol.port}}"
+      - "{{config.syncthing.sync_protocol.port}}:{{config.syncthing.sync_protocol.port}}/udp"
     restart: unless-stopped
     volumes:
       - /srv/docker/syncthing:/var/syncthing
     environment:
       - STGUIADDRESS=0.0.0.0:{{config.syncthing.web.port}}
+      - PUID=1000
+      - PGID=1000
     networks:
       - caddy
       - syncthing

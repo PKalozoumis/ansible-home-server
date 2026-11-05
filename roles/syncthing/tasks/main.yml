@@ -10,7 +10,7 @@
 
 - name: Copy compose file
   ansible.builtin.template:
-    src: ./docker/syncthing/docker-compose.yml.j2
+    src: docker-compose.yml.j2
     dest: /srv/docker/syncthing/docker-compose.yml
     owner: "{{config.user}}"
     mode: '644'
@@ -18,3 +18,38 @@
 - name: Install Syncthing
   community.docker.docker_compose_v2:
     project_src: /srv/docker/syncthing
+
+- name: Retrieve API key
+  community.general.xml:
+    path: /srv/docker/syncthing/config/config.xml
+    xpath: /configuration/gui/apikey
+    content: text
+  register: syncthing_api_key
+  no_log: true
+
+- name: Setup GUI authentication
+  ansible.builtin.uri:
+    url: "https://{{tailnet_domain}}:{{config.syncthing.web.caddy_port}}/rest/config/gui"
+    method: patch
+    headers:
+      Content-Type: application/json
+      X-API-Key: "{{syncthing_api_key.matches.0.apikey}}"
+    body_format: json
+    body:
+      user: "{{secrets.syncthing.username}}"
+      password: "{{secrets.syncthing.password}}"
+
+- name: Setup options
+  ansible.builtin.uri:
+    url: "https://{{tailnet_domain}}:{{config.syncthing.web.caddy_port}}/rest/config/options"
+    method: patch
+    headers:
+      Content-Type: application/json
+      X-API-Key: "{{syncthing_api_key.matches.0.apikey}}"
+    body_format: json
+    body:
+      globalAnnounceServers:
+        - https://{{config.domain}}:{{config.syncthing.discovery.caddy_port}}
+        - https://{{tailnet_domain}}:{{config.syncthing.discovery.caddy_port}}
+      urAccepted: -1
+      urSeen: 3

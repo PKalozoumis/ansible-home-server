@@ -5,8 +5,8 @@ playbook:
 
 role:
 	@cd roles && ansible-galaxy role init $(NAME) && \
-	rm -rf $(NAME)/meta $(NAME)/defaults $(NAME)/files \
-	$(NAME)/handlers $(NAME)/templates $(NAME)/tests \
+	rm -rf $(NAME)/meta $(NAME)/defaults \
+	$(NAME)/handlers $(NAME)/tests \
 	$(NAME)/vars $(NAME)/README.md
 
 edit:

@@ -18,14 +18,14 @@
 
 - name: Copy compose file
   ansible.builtin.template:
-    src: ./docker/caddy/docker-compose.yml.j2
+    src: docker-compose.yml.j2
     dest: /srv/docker/caddy/docker-compose.yml
     owner: "{{config.user}}"
     mode: '644'
 
 - name: Copy Caddyfile
   ansible.builtin.template:
-    src: ./docker/caddy/Caddyfile.j2
+    src: Caddyfile.j2
     dest: /srv/docker/caddy/config/Caddyfile
     owner: "{{config.user}}"
     mode: '644'
@@ -33,7 +33,7 @@
 
 - name: Copy static page
   ansible.builtin.copy:
-    src: ./docker/caddy/index.html
+    src: index.html
     dest: /srv/docker/caddy/site
     owner: "{{config.user}}"
     mode: '644'

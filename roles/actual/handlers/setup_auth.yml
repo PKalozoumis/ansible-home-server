@@ -1,0 +1,14 @@
+- name: Wait 5 seconds
+  ansible.builtin.pause:
+    seconds: 5
+- name: Setup Actual password
+  ansible.builtin.uri:
+    url: "https://{{tailnet_domain}}:{{config.actual.caddy_port}}/account/bootstrap"
+    method: post
+    body_format: json
+    body:
+      password: "{{secrets.actual.password}}"
+  register: bootstrap
+  failed_when:
+    - bootstrap.status != 200
+    - (bootstrap.json | default({})).reason | default('') != 'already-bootstrapped'

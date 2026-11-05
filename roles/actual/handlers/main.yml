@@ -1,0 +1,2 @@
+- name: Setup Actual authentication
+  ansible.builtin.include_tasks: setup_auth.yml

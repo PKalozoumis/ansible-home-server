@@ -19,6 +19,7 @@
           - build-essential
           - ca-certificates
           - curl
+          - python3-lxml
         state: present
 
     - name: Install basic snap packages
@@ -45,6 +46,10 @@
     - name: Install Syncthing
       ansible.builtin.include_role:
         name: syncthing
+
+    - name: Install Actual
+      ansible.builtin.include_role:
+        name: actual
 
   vars_files:
   - secret/sudo-password-secret.yml

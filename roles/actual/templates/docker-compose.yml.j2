@@ -1,0 +1,33 @@
+services:
+  actual:
+    image: actualbudget/actual-server:latest
+    container_name: actual
+    restart: unless-stopped
+    volumes:
+      - actual:/data
+    networks:
+      - caddy
+      - actual
+    environment:
+      ACTUAL_PORT: {{config.actual.port}}
+  actual-notif:
+    image: actual-notif:latest
+    container_name: actual-notif
+    restart: unless-stopped
+    networks:
+      - caddy
+      - actual
+    environment:
+      ACTUAL_URL: http://actual:{{config.actual.port}} 
+      ACTUAL_PASSWORD: '{{secrets.actual.password}}'
+      PORT: "{{config.actual_notif.port}}"
+      API_KEY: "{{secrets.actual_notif.api_key}}"
+networks:
+  caddy:
+    name: caddy
+    external: true
+  actual:
+    name: actual
+    driver: bridge
+volumes:
+  actual:

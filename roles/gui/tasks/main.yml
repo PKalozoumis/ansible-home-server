@@ -12,7 +12,7 @@
     - not config.disable_ui
     - current_target.stdout == "multi-user.target"
   notify: Enable UI on startup
-  changed_when: false
+  changed_when: true
 
 # noqa: command-instead-of-module
 - name: Disable UI
@@ -21,4 +21,4 @@
     - config.disable_ui
     - current_target.stdout == "graphical.target"
   notify: Disable UI on startup
-  changed_when: false
+  changed_when: true

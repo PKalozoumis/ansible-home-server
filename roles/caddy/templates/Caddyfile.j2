@@ -1,0 +1,37 @@
+{{config.domain}}, {{tailnet_domain}} {
+	root * /srv
+	file_server
+}
+
+#Syncthing (UI)
+{{tailnet_domain}}:{{config.syncthing.web.caddy_port}} {
+  reverse_proxy syncthing:{{config.syncthing.web.port}}
+}
+
+#Syncthing (discovery)
+{{tailnet_domain}}:{{config.syncthing.discovery.caddy_port}} {
+  reverse_proxy syncthing-discovery:{{config.syncthing.discovery.port}} {
+    header_up X-Forwarded-For {http.request.remote.host}
+    header_up X-Client-Port {http.request.remote.port}
+    header_up X-Tls-Client-Cert-Der-Base64 {http.request.tls.client.certificate_der_base64}
+    header_up -X-Ssl-Cert
+    header_up -X-Forwarded-Tls-Client-Cert
+  }
+
+  tls {
+    client_auth {
+      mode request
+    }
+  }
+}
+
+#Actual budget
+{{tailnet_domain}}:{{config.actual.caddy_port}} {
+  reverse_proxy actual:{{config.actual.port}}
+  log
+}
+
+#Actual budget notification service
+{{tailnet_domain}}:{{config.actual_notif.caddy_port}} {
+  reverse_proxy actual-notif:{{config.actual_notif.port}}
+}
