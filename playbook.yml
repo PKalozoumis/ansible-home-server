@@ -51,6 +51,10 @@
       ansible.builtin.include_role:
         name: actual
 
+    - name: Install FreshRSS
+      ansible.builtin.include_role:
+        name: freshrss
+
   vars_files:
   - secret/sudo-password-secret.yml
   - secret/secrets.yml

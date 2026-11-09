@@ -1,4 +1,4 @@
-{{config.domain}}, {{tailnet_domain}} {
+{{tailnet_domain}} {
 	root * /srv
 	file_server
 }
@@ -34,4 +34,9 @@
 #Actual budget notification service
 {{tailnet_domain}}:{{config.actual_notif.caddy_port}} {
   reverse_proxy actual-notif:{{config.actual_notif.port}}
+}
+
+#FreshRSS
+{{tailnet_domain}}:{{config.freshrss.caddy_port}} {
+  reverse_proxy freshrss:{{config.freshrss.port}}
 }

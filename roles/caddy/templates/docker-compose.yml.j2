@@ -11,6 +11,7 @@ services:
       - "{{config.syncthing.discovery.caddy_port}}:{{config.syncthing.discovery.caddy_port}}"
       - "{{config.actual.caddy_port}}:{{config.actual.caddy_port}}"
       - "{{config.actual_notif.caddy_port}}:{{config.actual_notif.caddy_port}}"
+      - "{{config.freshrss.caddy_port}}:{{config.freshrss.caddy_port}}"
     volumes:
       - ./config:/etc/caddy
       - ./site:/srv
