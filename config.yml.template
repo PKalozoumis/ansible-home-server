@@ -2,6 +2,7 @@ config:
   user: kabuuris
   domain: kabuuris.serveblog.net
   disable_ui: false
+  profile_pic: tomatoes.jpg
 
   noip:
     check_interval: 2m

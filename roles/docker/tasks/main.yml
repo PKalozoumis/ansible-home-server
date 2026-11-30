@@ -56,3 +56,10 @@
     name: "{{config.user}}"
     groups: docker
     append: true
+
+- name: Create build directory for custom images
+  ansible.builtin.file:
+    path: /opt/docker-builds/
+    state: directory
+    owner: "{{config.user}}"
+    mode: '744'

@@ -7,7 +7,7 @@
   register: tailscale_status
 
 - name: Install Tailscale
-  when: not (tailscale_status.stat.exists and tailscale_status.stat.isreg is defined and tailscale_status.stat.isreg)
+  when: not tailscale_status.stat.exists
   block:
     - name: Download install script
       ansible.builtin.get_url:
@@ -26,6 +26,7 @@
     TS_DEVICE_ID: "{{secrets.tailscale.device_id}}"
     TS_DEVICE_SECRET: "{{secrets.tailscale.device_secret}}"
   delegate_to: localhost
+  run_once: true
   changed_when: false
   register: tailscale_access_token
   no_log: true
@@ -40,12 +41,16 @@
     headers:
       Authorization: "Bearer {{tailscale_access_token.stdout}}"
   register: response
+  delegate_to: localhost
+  run_once: true
   no_log: true
 
 - name: Convert to list
   ansible.builtin.set_fact:
     tailscale_devices: "{{ response.json.devices | map(attribute='hostname') | list }}"
   no_log: true
+  delegate_to: localhost
+  run_once: true
 
   #-----------------------------------------------------------------------------
 

@@ -1,14 +1,23 @@
+{% if config.use_noip_domain %}
+{{config.domain}},
+{% endif %}
 {{tailnet_domain}} {
 	root * /srv
 	file_server
 }
 
 #Syncthing (UI)
+{% if config.use_noip_domain %}
+{{config.domain}}:{{config.syncthing.web.caddy_port}},
+{% endif %}
 {{tailnet_domain}}:{{config.syncthing.web.caddy_port}} {
   reverse_proxy syncthing:{{config.syncthing.web.port}}
 }
 
 #Syncthing (discovery)
+{% if config.use_noip_domain %}
+{{config.domain}}:{{config.syncthing.discovery.caddy_port}},
+{% endif %}
 {{tailnet_domain}}:{{config.syncthing.discovery.caddy_port}} {
   reverse_proxy syncthing-discovery:{{config.syncthing.discovery.port}} {
     header_up X-Forwarded-For {http.request.remote.host}
@@ -26,17 +35,26 @@
 }
 
 #Actual budget
+{% if config.use_noip_domain %}
+{{config.domain}}:{{config.actual.caddy_port}},
+{% endif %}
 {{tailnet_domain}}:{{config.actual.caddy_port}} {
   reverse_proxy actual:{{config.actual.port}}
   log
 }
 
 #Actual budget notification service
+{% if config.use_noip_domain %}
+{{config.domain}}:{{config.actual_notif.caddy_port}},
+{% endif %}
 {{tailnet_domain}}:{{config.actual_notif.caddy_port}} {
   reverse_proxy actual-notif:{{config.actual_notif.port}}
 }
 
 #FreshRSS
+{% if config.use_noip_domain %}
+{{config.domain}}:{{config.freshrss.caddy_port}},
+{% endif %}
 {{tailnet_domain}}:{{config.freshrss.caddy_port}} {
   reverse_proxy freshrss:{{config.freshrss.port}}
 }

@@ -11,7 +11,7 @@
 - name: Copy actual-notif source files
   ansible.builtin.copy:
     src: actual-notif
-    dest: /tmp
+    dest: /opt/docker-builds/
     owner: "{{config.user}}"
     mode: '644'
   register: copy_actual_notif_source

@@ -1,5 +1,13 @@
 ---
-# tasks file for gui
+
+#Set profile pic to that tomato (important)
+- name: Set profile pic
+  ansible.builtin.copy:
+    src: /usr/share/pixmaps/faces/{{config.profile_pic}}
+    dest: /var/lib/AccountsService/users/{{config.user}}
+    remote_src: true
+    mode: preserve
+
 - name: Get current target
   ansible.builtin.command: systemctl get-default
   register: current_target
