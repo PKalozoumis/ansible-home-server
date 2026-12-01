@@ -2,11 +2,17 @@
 
 #Set profile pic to that tomato (important)
 - name: Set profile pic
-  ansible.builtin.copy:
-    src: /usr/share/pixmaps/faces/{{config.profile_pic}}
-    dest: /var/lib/AccountsService/users/{{config.user}}
-    remote_src: true
-    mode: preserve
+  ansible.builtin.command:
+    argv:
+      - busctl
+      - call
+      - org.freedesktop.Accounts
+      - /org/freedesktop/Accounts/User{{ansible_facts.getent_passwd[config.user][1]}}
+      - org.freedesktop.Accounts.User
+      - SetIconFile
+      - s
+      - /usr/share/pixmaps/faces/{{config.profile_pic}}
+  changed_when: false
 
 - name: Get current target
   ansible.builtin.command: systemctl get-default

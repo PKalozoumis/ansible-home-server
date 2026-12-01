@@ -1,8 +1,14 @@
 # noqa: internal-error
 - name: Server configuration
   hosts: server_vm
+  remote_user: "{{config.user}}"
   become: true
   tasks:
+    - name: Get UID of Ansible user
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{config.user}}"
+
     - name: Desktop environment
       ansible.builtin.include_role:
         name: gui
