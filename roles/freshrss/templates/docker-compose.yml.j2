@@ -6,7 +6,7 @@ services:
     environment:
       TZ: "Europe/Athens"
       CRON_MIN: "1,31"
-      LISTEN: 8081
+      LISTEN: {{config.freshrss.port}}
       FRESHRSS_INSTALL: |-
         --api-enabled
         --default-user {{secrets.freshrss.username}}
@@ -17,8 +17,8 @@ services:
         --api-password {{secrets.freshrss.api_password}}
         --language en
     volumes:
-      - freshrss_data:/var/www/FreshRSS/data
-      - freshrss_extensions:/var/www/FreshRSS/extensions
+      - data:/var/www/FreshRSS/data
+      - extensions:/var/www/FreshRSS/extensions
     networks:
       - freshrss
       - caddy
@@ -30,8 +30,8 @@ services:
       interval: 75s
       retries: 3
 volumes:
-  freshrss_data:
-  freshrss_extensions:
+  data:
+  extensions:
 networks:
   caddy:
     name: caddy

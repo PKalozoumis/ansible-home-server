@@ -1,9 +1,6 @@
-- name: Wait 5 seconds
-  ansible.builtin.pause:
-    seconds: 5
 - name: Setup Actual password
   ansible.builtin.uri:
-    url: "https://{{tailnet_domain}}:{{config.actual.caddy_port}}/account/bootstrap"
+    url: "https://{{tailnet_domain}}:{{config.actual.public_port}}/account/bootstrap"
     method: post
     body_format: json
     body:

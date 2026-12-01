@@ -24,7 +24,7 @@
 - name: Build Docker image for actual-notif
   community.docker.docker_image_build:
     name: actual-notif
-    path: /tmp/actual-notif/
+    path: /opt/docker-builds/actual-notif/
     rebuild: always
     tag: latest
   when: copy_actual_notif_source.changed or actual_notif_image_info.images | length == 0

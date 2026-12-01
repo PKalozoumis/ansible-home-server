@@ -180,7 +180,7 @@ Ansible has two node types:
 Ansible is agentless, meaning it only needs to be installed on the control node. Managed nodes should only have Python and SSH installed, as Ansible modules are essentially Python scripts transmitted and executed over SSH.
 
 ## Setting up a VM (optional)
-Before fully transitioning to Ansible in my normal server, I tested everything on a virtual machine. In this section I describe how you can setup a similar VM. The main challenge is getting network interfaces to work, as we want our VM to have internet access, while also having a static IP we can access through the same physical computer.
+Before fully transitioning to Ansible in my normal server, I tested everything on a virtual machine. In this section I describe how you can setup a similar VM. The main challenge is getting network interfaces to work, as we want our VM to have internet access, while also having a static IP we can access through the same physical computer. You could use a Bridged adapter, but I went with the NAT + Host-only Adapter approach because it works regardless of which network the host is connected to, and the host-only connection remains available even when the host has no network connection.
 
 First, get an Ubuntu Ubuntu 24.04.5 LTS image from the [official releases page](https://releases.ubuntu.com/noble/). Scroll down to `ubuntu-24.04.5.1-desktop-amd64.iso`. Then, [download Virtual Box](https://www.virtualbox.org/wiki/Downloads) by choosing the correct installer for your platform.
 
@@ -239,7 +239,8 @@ Modify that connection by setting a static IP. Remember our host's IP (`192.168.
 ```
 sudo nmcli connection modify "Wired connection 1" \
   ipv4.method manual \
-  ipv4.addresses 192.168.0.2/24
+  ipv4.addresses 192.168.0.2/24 \
+  ipv4.gateway ""
 ```
 
 Finally, run the following:
@@ -259,7 +260,7 @@ ping 192.168.0.2
 ### Guest Additions (optional)
 At this point, you can optionally install "Guest Additions", which allow for fullscreen and bidirectional clipboard. First, you must install the following dependencies:
 
-```
+```shell
 sudo apt install tar bzip2 build-essential dkms linux-headers-$(uname -r)
 ```
 
@@ -347,6 +348,30 @@ Also install some packages that are needed by shell scripts:
 ```shell
 sudo apt install jq
 ```
+
+
+## Tailscale
+In order to register our node into the Tailnet through auth keys, our script needs Go. Follow the official instructions. The command should look something like this:
+
+```shell
+#Download
+wget https://go.dev/dl/go1.27.4.linux-amd64.tar.gz
+
+#Cleanup previous installation, if it exists
+sudo rm -rf /usr/local/go
+
+#Unzip + cleanup
+sudo tar -C /usr/local -xzf go1.27.4.linux-amd64.tar.gz
+rm go1.27.4.linux-amd64.tar.gz
+
+#Add to path
+echo 'export PATH=/usr/local/go/bin:$PATH' >> ~/.bashrc
+source ~/.bashrc
+
+#Verify installation
+go version
+```
+
 ............
 
 For secrets to work, 

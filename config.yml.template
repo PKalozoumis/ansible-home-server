@@ -13,19 +13,19 @@ config:
   syncthing:
     web:
       port: 8384
-      caddy_port: 8385
+      public_port: 8385
     sync_protocol:
       port: 22000
     local-discovery:
       port: 21027
     discovery:
       port: 8443
-      caddy_port: 8444
+      public_port: 8444
 
   actual:
     port: 5006
-    caddy_port: 5007
+    public_port: 5007
 
   actual_notif:
     port: 5009
-    caddy_port: 5008
+    public_port: 5008

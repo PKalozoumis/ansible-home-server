@@ -27,12 +27,8 @@
           - curl
           - python3-lxml
           - micro
-        state: present
-
-    - name: Install basic snap packages
-      community.general.snap:
-        name:
           - htop
+        state: present
 
     - name: Install Docker
       ansible.builtin.include_role:

@@ -26,10 +26,11 @@
     content: text
   register: syncthing_api_key
   no_log: true
+  notify: Wait for the thing to sync
 
 - name: Setup GUI authentication
   ansible.builtin.uri:
-    url: "https://{{tailnet_domain}}:{{config.syncthing.web.caddy_port}}/rest/config/gui"
+    url: "https://{{tailnet_domain}}:{{config.syncthing.web.public_port}}/rest/config/gui"
     method: patch
     headers:
       Content-Type: application/json
@@ -41,7 +42,7 @@
 
 - name: Setup options
   ansible.builtin.uri:
-    url: "https://{{tailnet_domain}}:{{config.syncthing.web.caddy_port}}/rest/config/options"
+    url: "https://{{tailnet_domain}}:{{config.syncthing.web.public_port}}/rest/config/options"
     method: patch
     headers:
       Content-Type: application/json
@@ -49,7 +50,7 @@
     body_format: json
     body:
       globalAnnounceServers:
-        - https://{{config.domain}}:{{config.syncthing.discovery.caddy_port}}
-        - https://{{tailnet_domain}}:{{config.syncthing.discovery.caddy_port}}
+        - https://{{config.domain}}:{{config.syncthing.discovery.public_port}}
+        - https://{{tailnet_domain}}:{{config.syncthing.discovery.public_port}}
       urAccepted: -1
       urSeen: 3

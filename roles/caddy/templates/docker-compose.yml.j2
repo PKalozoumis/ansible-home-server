@@ -7,11 +7,11 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
-      - "{{config.syncthing.web.caddy_port}}:{{config.syncthing.web.caddy_port}}"
-      - "{{config.syncthing.discovery.caddy_port}}:{{config.syncthing.discovery.caddy_port}}"
-      - "{{config.actual.caddy_port}}:{{config.actual.caddy_port}}"
-      - "{{config.actual_notif.caddy_port}}:{{config.actual_notif.caddy_port}}"
-      - "{{config.freshrss.caddy_port}}:{{config.freshrss.caddy_port}}"
+      - "{{config.syncthing.web.public_port}}:{{config.syncthing.web.public_port}}"
+      - "{{config.syncthing.discovery.public_port}}:{{config.syncthing.discovery.public_port}}"
+      - "{{config.actual.public_port}}:{{config.actual.public_port}}"
+      - "{{config.actual_notif.public_port}}:{{config.actual_notif.public_port}}"
+      - "{{config.freshrss.public_port}}:{{config.freshrss.public_port}}"
     volumes:
       - ./config:/etc/caddy
       - ./site:/srv
