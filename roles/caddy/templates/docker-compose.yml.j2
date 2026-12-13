@@ -12,6 +12,10 @@ services:
       - "{{config.actual.public_port}}:{{config.actual.public_port}}"
       - "{{config.actual_notif.public_port}}:{{config.actual_notif.public_port}}"
       - "{{config.freshrss.public_port}}:{{config.freshrss.public_port}}"
+      - "{{config.immich.public_port}}:{{config.immich.public_port}}"
+      - "{{config.fmd.public_port}}:{{config.fmd.public_port}}"
+      - "{{config.it_tools.public_port}}:{{config.it_tools.public_port}}"
+      - "{{config.stirling_pdf.public_port}}:{{config.stirling_pdf.public_port}}"
     volumes:
       - ./config:/etc/caddy
       - ./site:/srv

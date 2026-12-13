@@ -1,0 +1,16 @@
+name: it-tools
+services:
+  it-tools:
+    image: corentinth/it-tools:latest
+    container_name: it-tools
+    restart: unless-stopped
+    networks:
+      - caddy
+      - it-tools
+networks:
+  caddy:
+    name: caddy
+    external: true
+  it-tools:
+    name: it-tools
+    driver: bridge

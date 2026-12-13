@@ -1,0 +1,20 @@
+name: fmd
+services:
+  fmd:
+    image: registry.gitlab.com/fmd-foss/fmd-server:0.17.1
+    container_name: fmd
+    volumes:
+      - db:/var/lib/fmd-server/db/
+    networks:
+      - fmd
+      - caddy
+    restart: unless-stopped
+networks:
+  caddy:
+    name: caddy
+    external: true
+  fmd:
+    name: fmd
+    driver: bridge
+volumes:
+    db:

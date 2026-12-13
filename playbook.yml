@@ -58,6 +58,22 @@
       ansible.builtin.include_role:
         name: freshrss
 
+    - name: Install Immich
+      ansible.builtin.include_role:
+        name: immich
+
+    - name: Install FMD
+      ansible.builtin.include_role:
+        name: fmd
+
+    - name: Install IT-Tools
+      ansible.builtin.include_role:
+        name: it-tools
+
+    - name: Install Stirling-PDF
+      ansible.builtin.include_role:
+        name: stirling-pdf
+
   vars_files:
   - secret/sudo-password-secret.yml
   - secret/secrets.yml

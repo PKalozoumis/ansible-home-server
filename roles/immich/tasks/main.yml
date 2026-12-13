@@ -1,3 +1,28 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for immich
+
+- name: Create Immich directory
+  ansible.builtin.file:
+    path: /srv/docker/immich
+    state: directory
+    mode: '744'
+    owner: '{{config.user}}'
+
+- name: Copy Docker compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /srv/docker/immich/docker-compose.yml
+    mode: '644'
+    owner: '{{config.user}}'
+
+- name: Copy env file
+  ansible.builtin.template:
+    src: .env.j2
+    dest: /srv/docker/immich/.env
+    mode: '644'
+    owner: '{{config.user}}'
+
+- name: Install Immich
+  community.docker.docker_compose_v2:
+    project_src: /srv/docker/immich

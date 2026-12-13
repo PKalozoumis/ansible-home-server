@@ -1,3 +1,20 @@
-#SPDX-License-Identifier: MIT-0
 ---
 # tasks file for fmd
+
+- name: Create FMD directory
+  ansible.builtin.file:
+    path: /srv/docker/fmd
+    state: directory
+    mode: '744'
+    owner: '{{config.user}}'
+
+- name: Copy compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /srv/docker/fmd/docker-compose.yml
+    owner: '{{config.user}}'
+    mode: '644'
+  
+- name: Install FMD
+  community.docker.docker_compose_v2:
+    project_src: /srv/docker/fmd

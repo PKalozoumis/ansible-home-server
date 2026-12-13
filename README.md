@@ -38,7 +38,13 @@ In this section, I list every app present on the server and explain my reasoning
 
 The reverse proxy is the cornerstone of any good home server, as all traffic passes through it for SSL encryption before being directed to the correct Docker container. Caddy is particularly good for this, as it is undoubtedly the simplest reverse proxy available.
 
-When installed through Docker, Caddy gets its own custom bridge network. All other Docker container must be in this network, in addition to any other networks they are potentially part of, so that Caddy can access their ports without explicit publishing. This ensures that unencrypted traffic isn't possible and the number of listening ports is minimized. For every app behind the reverse proxy, Caddy must publish and forward the respective port.
+When installed through Docker, Caddy gets its own custom bridge network. All other Docker container must be in this network, in addition to any other potential networks, so that Caddy can access their ports without explicit publishing. For every app behind the reverse proxy, Caddy simply has to publish and forward the respective port. This comes with several benefits:
+
+- It ensures that unencrypted traffic isn't possible
+- The number of listening ports is minimized
+- If two containers listen to the same port, they are treated as different hosts in the Caddy network and there is no conflict.
+
+
 
 ## No-IP Dynamic Update Client (DUC)
 
@@ -179,97 +185,6 @@ Ansible has two node types:
 
 Ansible is agentless, meaning it only needs to be installed on the control node. Managed nodes should only have Python and SSH installed, as Ansible modules are essentially Python scripts transmitted and executed over SSH.
 
-## Setting up a VM (optional)
-Before fully transitioning to Ansible in my normal server, I tested everything on a virtual machine. In this section I describe how you can setup a similar VM. The main challenge is getting network interfaces to work, as we want our VM to have internet access, while also having a static IP we can access through the same physical computer. You could use a Bridged adapter, but I went with the NAT + Host-only Adapter approach because it works regardless of which network the host is connected to, and the host-only connection remains available even when the host has no network connection.
-
-First, get an Ubuntu Ubuntu 24.04.5 LTS image from the [official releases page](https://releases.ubuntu.com/noble/). Scroll down to `ubuntu-24.04.5.1-desktop-amd64.iso`. Then, [download Virtual Box](https://www.virtualbox.org/wiki/Downloads) by choosing the correct installer for your platform.
-
-To create a new VM, go to `Machine > New...`.  You can skip unattended installation for now.
-
-<p align="center">
-  <img src="README_ASSETS/neooo.png" width="80%" />
-</p>
-
-
-Specify the memory and number of cores you want. Here I gave the same specs as the physical server:
-
-<p align="center">
-  <img src="README_ASSETS/vm_hardware.png" width="80%" />
-</p>
-
-For the disk, an initial size of 25 GB is sufficient for everything we're installing. If more space is needed, the size will grow dynamically:
-
-<p align="center">
-  <img src="README_ASSETS/vm_disk.png" width="80%" />
-</p>
-
-Click "Finish". You should now be seeing the created VM. Do not turn it on yet!
-
-Now go into the Network tab in the main menu and create a new host-only adapter by clicking on "Create". This will be used to give the VM a static IP. Keep the default settings (manually configured adapter, with no DHCP). Keep the gateway (`192.168.134.1`) and network mask (`255.255.255.0`) for later:
-
-<p align="center">
-  <img src="README_ASSETS/vm_net1.png" width="50%" />
-</p>
-
-Now go back to the main menu and select your created VM. Then click on `Settings > Network`. Here, we want to enable the first two adapters. The first one is attached to host-only, and uses the adapter we just created. The second one is NAT and is used for internet access:
-
-<p align="center">
-  <img src="README_ASSETS/vm_net2.png" width="80%" />
-</p>
-<p align="center">
-  <img src="README_ASSETS/vm_net3.png" width="80%" />
-</p>
-
-Now start the VM and install Ubuntu like normal. This may take some time.
-
-After if boots, we will continue setting up the static IP. First, run the following command, which gives the result shown below. Notice how one of the connections is named after our custom interface:
-
-```shell
-nmcli connection show
-```
-
-```
-NAME                UUID                                  TYPE      DEVICE 
-netplan-enp0s8      9a683faa-2cc7-384f-9230-8beaf91f9f29  ethernet  enp0s8 
-Wired connection 1  1b5ac6b0-476c-327b-a641-714785b0d4aa  ethernet  enp0s3 
-lo                  9d3fd6f6-fbad-4c11-8658-b8b166771283  loopback  lo 
-```
-
-Modify that connection by setting a static IP. Remember our host's IP (`192.168.0.1`) and mask (`255.255.255.0`), as our new IP needs to be separate, but in the same subnet (`192.168.0.2`). Be really careful to not omit the `/24`:
-```
-sudo nmcli connection modify "Wired connection 1" \
-  ipv4.method manual \
-  ipv4.addresses 192.168.0.2/24 \
-  ipv4.gateway ""
-```
-
-Finally, run the following:
-```shell
-sudo nmcli connection up "Wired connection 1"
-```
-
-```
-Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/12)
-```
-
-To test that everything works, reboot your VM and check if you can use its browser like normal and that you can ping it from your host:
-```shell
-ping 192.168.0.2
-```
-
-### Guest Additions (optional)
-At this point, you can optionally install "Guest Additions", which allow for fullscreen and bidirectional clipboard. First, you must install the following dependencies:
-
-```shell
-sudo apt install tar bzip2 build-essential dkms linux-headers-$(uname -r)
-```
-
-For Guest Additions go to the top of the window, into `Devices > Insert Guest Additions CD image...` and a disk icon should pop up on the taskbar. Click on it, then "Run Software" and input your password. 
-
-After it installs, reboot. Then, go to View at the top of the window and press, "Auto-resize Guest Display" **twice**, until its icon appears ticked and the VM takes up the full window, like a normal application. That's how you know that Guest Additions was installed successfully.
-
-Now you can continue from the rest of the managed node setup as if it were a normal machine.
-
 ## Setting up the Managed Node
 As Python already comes pre-installed, all we need is to setup SSH. First download the SSH server:
 
@@ -376,44 +291,6 @@ go version
 
 For secrets to work, 
 
-## NAT and Firewall (for VM)
-One of the biggest problem I encountered when using the VM on a Windows host was with certificate errors regarding the No-IP domain (Tailscale works out of the box):
-
-```shell
-docker logs caddy
-```
-
-If you cannot connect to the default site and the Caddy logs mention something about a failed ACME challenge, which is used to get a Let's Encrypt certificate, then this is most likely a firewall problem, as this challenge needs a public 443 port to succeed.
-
-- Make sure you have set up port forwarding correctly on your router.
-
-- Go to the NAT interface we set up before in Virtual Box and set up a port forwarding rule for 443
-
-<p align="center">
-  <img src="README_ASSETS/firewall.png" width="60%" />
-</p>
-
-- For good measure, ensure that the 443 port is permitted on Windows Defender Firewall
-
-- 💣 Now here's the catch: also make sure your LAN profile is set to **Private**, otherwise nothing will work, no matter how many new firewall rules you add. This is because of the strict rules that Windows applies to public networks, which it erroneously classified my network as. Run the following on an Administrator instance of PowerShell:
-```ps
-Get-NetConnectionProfile
-```
-```
-Name                     : .......
-InterfaceAlias           : Wi-Fi
-InterfaceIndex           : .......
-NetworkCategory          : Public (THIS IS BAD)
-```
-```ps
-Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
-```
-```
-Name                     : .......
-InterfaceAlias           : Wi-Fi
-InterfaceIndex           : .......
-NetworkCategory          : Private (this is good)
-```
 
 # Why
 

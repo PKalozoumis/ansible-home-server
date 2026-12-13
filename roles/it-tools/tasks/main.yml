@@ -1,3 +1,20 @@
-#SPDX-License-Identifier: MIT-0
 ---
 # tasks file for it-tools
+
+- name: Create IT-Tools directory
+  ansible.builtin.file:
+    path: /srv/docker/it-tools
+    state: directory
+    mode: '744'
+    owner: '{{config.user}}'
+
+- name: Copy compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /srv/docker/it-tools/docker-compose.yml
+    owner: '{{config.user}}'
+    mode: '644'
+  
+- name: Install IT-Tools
+  community.docker.docker_compose_v2:
+    project_src: /srv/docker/it-tools

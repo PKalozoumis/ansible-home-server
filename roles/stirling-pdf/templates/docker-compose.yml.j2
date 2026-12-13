@@ -1,0 +1,24 @@
+name: stirling-pdf
+services:
+  stirling-pdf:
+    image: docker.stirlingpdf.com/stirlingtools/stirling-pdf:latest
+    container_name: stirling-pdf
+    volumes:
+      - /srv/docker/stirling-pdf/stirling-data/configs:/configs
+      - /srv/docker/stirling-pdf/stirling-data/logs:/logs
+      - /srv/docker/stirling-pdf/stirling-data/customFiles:/customFiles
+      - /srv/docker/stirling-pdf/stirling-data/pipeline:/pipeline
+      - /srv/docker/stirling-pdf/stirling-data/storage:/storage
+      - /srv/docker/stirling-pdf/stirling-data/tessdata:/usr/share/tessdata
+    mem_limit: 4g
+    restart: unless-stopped
+    networks:
+      - caddy
+      - stirling-pdf
+networks:
+  caddy:
+    name: caddy
+    external: true
+  stirling-pdf:
+    name: stirling-pdf
+    driver: bridge
