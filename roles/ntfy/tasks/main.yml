@@ -1,0 +1,37 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for ntfy
+
+- name: Create ntfy directory
+  ansible.builtin.file:
+    path: /srv/docker/ntfy
+    state: directory
+    mode: '744'
+    owner: '{{config.user}}'
+
+- name: Hash admin password
+  ansible.builtin.command:
+    cmd: ./scripts/hash.py
+    stdin: "{{secrets.ntfy.admin.password}}"
+  changed_when: false
+  register: ntfy_admin_hash
+  no_log: true
+
+- name: Hash user password
+  ansible.builtin.command:
+    cmd: ./scripts/hash.py
+    stdin: "{{secrets.ntfy.user.password}}"
+  changed_when: false
+  register: ntfy_user_hash
+  no_log: true
+
+- name: Copy Docker compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /srv/docker/ntfy/docker-compose.yml
+    mode: '644'
+    owner: '{{config.user}}'
+
+- name: Install ntfy
+  community.docker.docker_compose_v2:
+    project_src: /srv/docker/ntfy

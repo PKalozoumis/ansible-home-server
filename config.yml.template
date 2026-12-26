@@ -3,6 +3,8 @@ config:
   domain: kabuuris.serveblog.net
   disable_ui: false
   profile_pic: tomatoes.jpg
+  use_noip_domain: false
+  use_tailscale_domain: true
 
   noip:
     check_interval: 2m
@@ -12,20 +14,47 @@ config:
 
   syncthing:
     web:
-      port: 8384
-      public_port: 8385
+      public_port: 8384
     sync_protocol:
-      port: 22000
-    local-discovery:
-      port: 21027
+      public_port: 22000
+    local_discovery:
+      public_port: 21027
     discovery:
-      port: 8443
-      public_port: 8444
-
+      public_port: 8443
+  
   actual:
-    port: 5006
-    public_port: 5007
-
+    public_port: 5006
+  
   actual_notif:
-    port: 5009
     public_port: 5008
+  
+  immich:
+    timezone: Europe/Athens
+    disable_telemetry: 1
+    postgres:
+      password: postgres
+      ssd: true
+    machine_learning: false
+    workers: 1
+    version: v3
+    public_port: 2283
+  
+  freshrss:
+    public_port: 8080
+  
+  fmd:
+    public_port: 8082
+  
+  it_tools:
+    public_port: 8084
+  
+  stirling_pdf:
+    public_port: 8086
+  
+  ntfy:
+    public_port: 1997
+    timezone: Europe/Athens
+    default_access: deny-all
+    enable_login: true
+    require_login: true
+    enable_signup: false

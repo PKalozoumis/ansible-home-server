@@ -125,24 +125,35 @@ At the time, NoMachine was a decent option. It was free and had great performanc
   <img src="README_ASSETS/actual.png" width="40%" />
 </p>
 
-As previously mentioned, I was doing my mandatory military service when working on this a server, and had a great time!
+A few months ago, I noticed I had spent an unusual amount of money, all in one month. And the weirdest thing was, I couldn't even tell where it went. That's when I found out about Actual. 
 
-Maybe too great of a time. 
+Actual Budget is an app for managing your finances. By default it uses [envelope budgeting](https://actualbudget.org/docs/getting-started/envelope-budgeting/), meaning that you create a  budget at the start of each month to distribute your available funds across multiple spending categories (envelopes), depending on how much you're willing to spend in each one (e.g. groceries). Depending on your real expenses on each category, you can either overspend and cover the "debt" from next month's total available money, or let excess money accumulate on that envelope, to spend the following months. Any income within the month can either be used to extend the envelope limits, or to be held for next month's budget, allowing you to build a buffer over time.
 
-After a month in my new base, I noticed I had spent an unusual amount of money. And my main question was "where did it even go?". That's when I found out about Actual. 
+Now forget about all of that, as I'm personally using it as a glorified Excel sheet.
 
-....
+I definitely plan to use it for its intended purpose eventually. But for now, I use [tracking budgeting](https://actualbudget.org/docs/getting-started/tracking-budget/) and mainly just input transactions as they come, to categorize expenses. In addition to this, I also made a tiny Node.js server that accepts bank notifications and creates new Actual transactions. It categorizes the transaction automatically based on the payee information. The notifications are sent from Android to the server through Macrodroid, which also creates a small UI for selecting the purchase category, in case the payee hasn't appeared before. This makes the entire process require minimal user interaction, without necessarily connecting your bank to Actual.
 
-In addition to this, I also made a tiny Node.js server that accepts bank notifications and creates a new Actual transaction. The notifications are sent from Android to the server through a Macrodroid macro, which also creates a small UI for selecting the purchase category, in case the payee hasn't appeared before. This makes the entire process require minimal user interaction, without necessarily connecting your bank to Actual. The script is available
-
-With all that, the answer to my original question was actually rather boring. It was just the vending machine...
+With all that, the answer to my original question was actually rather boring. It was just the vending machine... Be careful out there, those small things can add up!
 
 
 ## Ntfy
 
-This is a way to send push notifications directly to your phone to notify you about certain events. It also doubles as a UnifiedPush server and distributor
+Ntfy is a service that sends push notifications directly to your phone via a REST API on the server. I originally wanted to use this to be notified about certain server events (e.g. external drive disconnected or SSH login), but I  was surprised to find out it also doubles as a UnifiedPush server and distributor (on top of being a publisher through its web UI), which became useful later on.
+
+For extra security, I have done the following:
+- Enabled the GUI login screen
+
+- Disabled the ability to sign up
+- Created `admin` and `user` users with the respective roles. Admins can publish and subscribe to any topic, whereas users have to be given explicit permissions. In my setup, the `user` can only subscribe to a main topic, but never publish
+- Set default access to `deny-all`
+- We allow anonymous users to freely publish to UnifiedPush topics (starting with `up*`), because that's how the protocol works. This is not dangerous for the following reasons:
+  - Ntfy's security model is based entirely on the topic name's complexity. It's essentially your password. As long as you keep that secret, nobody can publish. This also means that locking everything behind login is technically pointless (especially if you have proper access control), but I still wanted to do it
+
+  - UnifiedPush is mostly used to "wake up" the push client. The actual data is sent through a different connection
 
 ## Stirling PDF
+
+One of the things I need to do frequently is convert images to PDF and vice-versa. Sometimes even concatenate PDFs. The most convenient way to do this is through online tools, but this quickly becomes a privacy concern. So I'm using this self-hosted alternative instead.
 
 ## FreshRSS
 <p align="left">
@@ -156,6 +167,13 @@ I'm self-hosting the news. Because when you start self-hosting, apparently you h
 <p align="left">
   <img src="README_ASSETS/fmd.png" width="28%" />
 </p>
+
+## IT-Tools
+This is a collection of tools
+Similar to Stirling PDF, there are times where I want to
+
+## Forgejo
+
 
 This allows you to find your 
 
@@ -261,7 +279,7 @@ pipx install --include-deps ansible
 
 Also install some packages that are needed by shell scripts:
 ```shell
-sudo apt install jq
+sudo apt install jq python3-bcrypt
 ```
 
 

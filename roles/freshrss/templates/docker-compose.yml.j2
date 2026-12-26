@@ -6,7 +6,7 @@ services:
     environment:
       TZ: "Europe/Athens"
       CRON_MIN: "1,31"
-      LISTEN: {{config.freshrss.port}}
+      LISTEN: 80
       FRESHRSS_INSTALL: |-
         --api-enabled
         --default-user {{secrets.freshrss.username}}

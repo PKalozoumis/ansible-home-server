@@ -9,7 +9,7 @@ services:
       - caddy
       - actual
     environment:
-      ACTUAL_PORT: {{config.actual.port}}
+      ACTUAL_PORT: 5006
   actual-notif:
     image: actual-notif:latest
     container_name: actual-notif
@@ -18,9 +18,9 @@ services:
       - caddy
       - actual
     environment:
-      ACTUAL_URL: http://actual:{{config.actual.port}} 
+      ACTUAL_URL: http://actual:5006 
       ACTUAL_PASSWORD: '{{secrets.actual.password}}'
-      PORT: "{{config.actual_notif.port}}"
+      PORT: 5008
       API_KEY: "{{secrets.actual_notif.api_key}}"
 networks:
   caddy:

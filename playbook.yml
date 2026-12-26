@@ -74,6 +74,10 @@
       ansible.builtin.include_role:
         name: stirling-pdf
 
+    - name: Install ntfy
+      ansible.builtin.include_role:
+        name: ntfy
+
   vars_files:
   - secret/sudo-password-secret.yml
   - secret/secrets.yml
