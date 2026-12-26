@@ -1,0 +1,40 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for web
+
+
+- name: Install Web project
+  when: config.web.enabled
+  block:
+    - name: Create web directory
+      ansible.builtin.file:
+        path: /srv/docker/web
+        state: directory
+        mode: '744'
+        owner: '{{config.user}}'
+
+    - name: Clone web repo
+      ansible.builtin.git:
+        repo: https://github.com/PKalozoumis/CEID-WEB-PROJECT-2023.git
+        dest: /opt/docker-builds/web
+        single_branch: true
+        version: main
+
+    - name: Copy Docker compose file
+      ansible.builtin.template:
+        src: docker-compose.yml.j2
+        dest: /srv/docker/web/docker-compose.yml
+        mode: '644'
+        owner: '{{config.user}}'
+
+    - name: Build and install Web project
+      community.docker.docker_compose_v2:
+        project_src: /srv/docker/web/
+
+- name: Uninstall Web project
+  when: not config.web.enabled
+  block:
+    - name: Stop Web project
+      community.docker.docker_compose_v2:
+        project_src: /srv/docker/web/
+        state: stopped

@@ -1,4 +1,0 @@
-Did you setup the secrets (username, password, api keys, etc)
-Did you setup config (ports)
-Did you update the caddyfile
-Did you expose the new port in caddy's dockerfile (i always forget this...)

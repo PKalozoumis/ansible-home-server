@@ -1,0 +1,56 @@
+name: movfast
+services:
+  movfast_mysql:
+    build:
+      context: /opt/docker-builds/movfast
+      dockerfile: database.Dockerfile
+    container_name: movfast_mysql
+    environment:
+      MYSQL_USER: '{{secrets.movfast.db_user}}'
+      MYSQL_PASSWORD: '{{secrets.movfast.db_password}}'
+      MYSQL_DATABASE: '{{secrets.movfast.db_name}}'
+      MYSQL_ROOT_PASSWORD: '{{secrets.movfast.db_root_password}}'
+    networks:
+      - movfast
+      - caddy
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: mysql --user=root --password={{secrets.movfast.db_root_password}} --execute="SHOW DATABASES;"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: '{{config.movfast.restart}}'
+  movfast_backend:
+    depends_on:
+      movfast_mysql:
+        condition: service_healthy
+    build:
+      context: /opt/docker-builds/movfast
+      dockerfile: backend.Dockerfile
+    container_name: movfast_backend
+    environment:
+      MOVFAST_LISTEN_IP: 0.0.0.0
+      MOVFAST_LISTEN_PORT: 3000
+      MOVFAST_DB_USER: '{{secrets.movfast.db_user}}'
+      MOVFAST_DB_PASSWORD: '{{secrets.movfast.db_password}}'
+      MOVFAST_DB_HOST: movfast_mysql
+      MOVFAST_DB_PORT: 3306
+      MOVFAST_DB_NAME: '{{secrets.movfast.db_name}}'
+    networks:
+      - movfast
+      - caddy
+    volumes:
+      - backend:/app/config
+    command: sh -c "sleep 5 && node server.js"
+    restart: '{{config.movfast.restart}}'
+networks:
+  movfast:
+    name: movfast
+    driver: bridge
+  caddy:
+    name: caddy
+    external: true
+volumes:
+  backend:
+  mysql:

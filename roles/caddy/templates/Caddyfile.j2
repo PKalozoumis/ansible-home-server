@@ -106,3 +106,19 @@
 {{tailnet_domain}}:{{config.forgejo.public_port}} {
   reverse_proxy forgejo:3000
 }
+
+#Web
+{% if config.use_noip_domain %}
+{{config.domain}}:{{config.web.public_port}},
+{% endif %}
+{{tailnet_domain}}:{{config.web.public_port}} {
+  reverse_proxy web_project_backend:8080
+}
+
+#Movfast
+{% if config.use_noip_domain %}
+{{config.domain}}:{{config.movfast.public_port}},
+{% endif %}
+{{tailnet_domain}}:{{config.movfast.public_port}} {
+  reverse_proxy movfast_backend:3000
+}

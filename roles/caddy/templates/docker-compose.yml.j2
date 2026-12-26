@@ -19,6 +19,8 @@ services:
       - "{{config.stirling_pdf.public_port}}:{{config.stirling_pdf.public_port}}"
       - "{{config.ntfy.public_port}}:{{config.ntfy.public_port}}"
       - "{{config.forgejo.public_port}}:{{config.forgejo.public_port}}"
+      - "{{config.web.public_port}}:{{config.web.public_port}}"
+      - "{{config.movfast.public_port}}:{{config.movfast.public_port}}"
     volumes:
       - ./config:/etc/caddy
       - ./site:/srv

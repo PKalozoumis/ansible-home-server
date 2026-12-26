@@ -83,6 +83,14 @@
       ansible.builtin.include_role:
         name: forgejo
 
+    - name: Install Web
+      ansible.builtin.include_role:
+        name: web
+
+    - name: Install Movfast
+      ansible.builtin.include_role:
+        name: movfast
+
   vars_files:
   - secret/sudo-password-secret.yml
   - secret/secrets.yml

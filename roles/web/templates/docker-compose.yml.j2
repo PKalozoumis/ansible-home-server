@@ -1,0 +1,64 @@
+name: "web_project"
+services:
+  web_project_mysql:
+    build:
+      context: /opt/docker-builds/web
+      dockerfile: database.Dockerfile
+    container_name: web_project_mysql
+    environment:
+      MYSQL_USER: "{{secrets.web.db_user}}"
+      MYSQL_PASSWORD: "{{secrets.web.db_password}}"
+      MYSQL_DATABASE: "{{secrets.web.db_name}}"
+      MYSQL_ROOT_PASSWORD: "{{secrets.web.db_root_password}}"
+    networks:
+      - web_project
+      - caddy
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: mysql --user=root --password={{secrets.web.db_root_password}} --execute="SHOW DATABASES;"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: '{{config.web.restart}}'
+  web_project_backend:
+    depends_on:
+      web_project_mysql:
+        condition: service_healthy
+    build:
+      context: /opt/docker-builds/web
+      dockerfile: backend.Dockerfile
+    container_name: web_project_backend
+    environment:
+      WEB_PROJECT_LISTEN_IP: 0.0.0.0
+      WEB_PROJECT_LISTEN_PORT: 8080
+      WEB_PROJECT_DB_HOST: web_project_mysql
+      WEB_PROJECT_DB_PORT: 3306
+      WEB_PROJECT_DB_USER: "{{secrets.web.db_user}}"
+      WEB_PROJECT_DB_PASSWORD: "{{secrets.web.db_password}}"
+      WEB_PROJECT_DB_NAME: "{{secrets.web.db_name}}"
+      WEB_PROJECT_CACHE: "{{config.web.cache | lower}}"
+    networks:
+      - web_project
+      - caddy
+    volumes:
+      - backend_data:/app/data
+      - backend_config:/app/config
+    command: sh -c "sleep 5 && node server.js"
+    healthcheck:
+      test: curl --fail http://localhost:8080/health
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: '{{config.web.restart}}'
+networks:
+  web_project:
+    name: web_project
+    driver: bridge
+  caddy:
+    name: caddy
+    external: true
+volumes:
+  mysql:
+  backend_data:
+  backend_config:

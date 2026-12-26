@@ -1,0 +1,39 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for movfast
+
+- name: Install Movfast
+  when: config.movfast.enabled
+  block:
+    - name: Create Movfast directory
+      ansible.builtin.file:
+        path: /srv/docker/movfast
+        state: directory
+        mode: '744'
+        owner: '{{config.user}}'
+
+    - name: Clone Movfast repo
+      ansible.builtin.git:
+        repo: https://github.com/PKalozoumis/MOVFAST-CEID-SOFTWARE-ENGINEERING-2024.git
+        dest: /opt/docker-builds/movfast
+        single_branch: true
+        version: main
+
+    - name: Copy Docker compose file
+      ansible.builtin.template:
+        src: docker-compose.yml.j2
+        dest: /srv/docker/movfast/docker-compose.yml
+        mode: '644'
+        owner: '{{config.user}}'
+
+    - name: Build and install Movfast
+      community.docker.docker_compose_v2:
+        project_src: /srv/docker/movfast/
+  
+- name: Uninstall Movfast
+  when: not config.movfast.enabled
+  block:
+    - name: Stop Movfast
+      community.docker.docker_compose_v2:
+        project_src: /srv/docker/movfast/
+        state: stopped

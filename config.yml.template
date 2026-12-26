@@ -58,3 +58,24 @@ config:
     enable_login: true
     require_login: true
     enable_signup: false
+
+  forgejo:
+    public_port: 3000
+    ssh_port: 222
+    skip_setup: true
+    db_type: sqlite3
+    instance_title: Forgejo
+    instance_slogan: Forge
+    disable_self_registration: true
+    enable_update_checker: true
+
+  web:
+    enabled: false
+    public_port: 6767
+    restart: "no"
+    cache: false
+
+  movfast:
+    enabled: false
+    public_port: 6868
+    restart: "no"
