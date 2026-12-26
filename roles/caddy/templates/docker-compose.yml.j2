@@ -1,3 +1,4 @@
+name: caddy
 services:
   caddy:
     container_name: caddy
@@ -17,6 +18,7 @@ services:
       - "{{config.it_tools.public_port}}:{{config.it_tools.public_port}}"
       - "{{config.stirling_pdf.public_port}}:{{config.stirling_pdf.public_port}}"
       - "{{config.ntfy.public_port}}:{{config.ntfy.public_port}}"
+      - "{{config.forgejo.public_port}}:{{config.forgejo.public_port}}"
     volumes:
       - ./config:/etc/caddy
       - ./site:/srv

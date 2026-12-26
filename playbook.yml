@@ -4,6 +4,7 @@
   remote_user: "{{config.user}}"
   become: true
   tasks:
+
     - name: Get UID of Ansible user
       ansible.builtin.getent:
         database: passwd
@@ -77,6 +78,10 @@
     - name: Install ntfy
       ansible.builtin.include_role:
         name: ntfy
+
+    - name: Install Forgejo
+      ansible.builtin.include_role:
+        name: forgejo
 
   vars_files:
   - secret/sudo-password-secret.yml

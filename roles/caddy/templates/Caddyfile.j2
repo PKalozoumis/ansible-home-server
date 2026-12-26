@@ -98,3 +98,11 @@
 {{tailnet_domain}}:{{config.ntfy.public_port}} {
   reverse_proxy ntfy:80
 }
+
+#Forgejo
+{% if config.use_noip_domain %}
+{{config.domain}}:{{config.forgejo.public_port}},
+{% endif %}
+{{tailnet_domain}}:{{config.forgejo.public_port}} {
+  reverse_proxy forgejo:3000
+}

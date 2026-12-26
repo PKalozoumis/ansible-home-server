@@ -11,16 +11,18 @@
 
 - name: Hash admin password
   ansible.builtin.command:
-    cmd: ./scripts/hash.py
+    cmd: "./scripts/hash.py"
     stdin: "{{secrets.ntfy.admin.password}}"
+  delegate_to: localhost
   changed_when: false
   register: ntfy_admin_hash
   no_log: true
 
 - name: Hash user password
   ansible.builtin.command:
-    cmd: ./scripts/hash.py
+    cmd: "./scripts/hash.py"
     stdin: "{{secrets.ntfy.user.password}}"
+  delegate_to: localhost
   changed_when: false
   register: ntfy_user_hash
   no_log: true

@@ -1,0 +1,31 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for forgejo
+
+- name: Create Forgejo directory
+  ansible.builtin.file:
+    path: /srv/docker/forgejo
+    state: directory
+    mode: '744'
+    owner: '{{config.user}}'
+
+- name: Copy Docker compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /srv/docker/forgejo/docker-compose.yml
+    mode: '644'
+    owner: '{{config.user}}'
+
+- name: Install Forgejo
+  community.docker.docker_compose_v2:
+    project_src: /srv/docker/forgejo
+
+- name: Create Forgejo admin
+  create_forgejo_user:
+    container: forgejo
+    user: git
+    username: "{{secrets.forgejo.username}}" 
+    email: "{{secrets.forgejo.email}}" 
+    password: "{{secrets.forgejo.password}}"
+    admin: true
+  no_log: true

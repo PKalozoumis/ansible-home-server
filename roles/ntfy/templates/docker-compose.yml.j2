@@ -16,7 +16,7 @@ services:
       NTFY_ENABLE_SIGNUP: "{{config.ntfy.enable_signup}}"
       NTFY_ATTACHMENT_CACHE_DIR: "/var/cache/ntfy/attachments"
       NTFY_CACHE_FILE: "/var/cache/ntfy/cache.db"
-      NTFY_AUTH_USERS: "{{secrets.ntfy.admin.username}}:{{ntfy_admin_hash}}:admin,{{secrets.ntfy.user.username}}:{{ntfy_user_hash}}:user"
+      NTFY_AUTH_USERS: "{{secrets.ntfy.admin.username}}:{{ntfy_admin_hash.stdout}}:admin,{{secrets.ntfy.user.username}}:{{ntfy_user_hash.stdout}}:user"
       NTFY_AUTH_ACCESS: "{{secrets.ntfy.user.username}}:test:read-only,*:up*:write-only"
     volumes:
       - cache:/var/cache/ntfy

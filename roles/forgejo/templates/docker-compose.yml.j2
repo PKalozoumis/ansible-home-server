@@ -1,0 +1,34 @@
+name: forgejo
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:17
+    container_name: forgejo
+    ports:
+      - {{config.forgejo.ssh_port}}:22
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      - FORGEJO__security__INSTALL_LOCK={{config.forgejo.skip_setup | lower}}
+      - FORGEJO____APP_SLOGAN={{config.forgejo.instance_slogan}}
+      - FORGEJO____APP_NAME={{config.forgejo.instance_title}}
+      - FORGEJO__server__SSH_PORT="{{config.forgejo.ssh_port}}"
+      - FORGEJO__server__DOMAIN={{config.domain}}
+      - FORGEJO__server__ROOT_URL=https://{{config.domain}}:{{config.forgejo.public_port}}
+      - FORGEJO__server__HTTP_PORT=3000
+      - FORGEJO__service__DISABLE_REGISTRATION={{config.forgejo.disable_self_registration | lower}}
+      - FORGEJO__cron.update_checker__ENABLED={{config.forgejo.enable_update_checker | lower}}
+      - FORGEJO__database__DB_TYPE={{config.forgejo.db_type}}
+    networks:
+      - caddy
+      - forgejo
+    volumes:
+      - ./forgejo:/data
+      - /etc/localtime:/etc/localtime:ro
+    restart: unless-stopped
+networks:
+  caddy:
+    name: caddy
+    external: true
+  forgejo:
+    name: forgejo
+    driver: bridge
