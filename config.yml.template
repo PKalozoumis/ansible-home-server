@@ -1,9 +1,9 @@
 config:
-  user: kabuuris
-  domain: kabuuris.serveblog.net
+  user: myuser
+  domain: mydomain.serveblog.net
   disable_ui: false
   profile_pic: tomatoes.jpg
-  use_noip_domain: false
+  use_noip_domain: true
   use_tailscale_domain: true
 
   noip:
@@ -65,7 +65,7 @@ config:
     skip_setup: true
     db_type: sqlite3
     instance_title: Forgejo
-    instance_slogan: Forge
+    instance_slogan: Cool slogan
     disable_self_registration: true
     enable_update_checker: true
 
