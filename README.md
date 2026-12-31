@@ -2,7 +2,7 @@
 
 This repository maintains the setup of my personal home server. For the deployment of nearly every application, **Docker** is used, while **Ansible** helps orchestrate the entire setup process. The majority of applications in this repository fall under **FOSS (Free and Open Source Software)**.
 
-Access to the server is achieved through port forwarding, using a free **No-IP** domain that points directly to a public IP address (outside CGNAT) and automatically renews if needed. To make provision for strict firewall rules, primarily from the client network, **Tailscale** is also configured, providing an alternative and more secure connection method, which also helps bypass CGNAT if it ever became necessary. Certain sensitive programs, like **remote desktop**, can also exclusively be accessed through Tailscale. As we are restricted to free domains, subdomains are not available and for every app we need to explicitly provide a port in the URL. All apps run behind a **Caddy reverse proxy** to achieve encrypted traffic through **HTTPS** with minimal setup and automatic SSL certificate provisioning.
+Access to the server is achieved through port forwarding, using a free **No-IP** domain that points directly to a public IP address (outside CGNAT) and automatically renews if needed. To make provision for strict firewall rules, primarily from the client network, **Tailscale** is also configured, providing an alternative and more secure connection method, which also helps bypass CGNAT if necessary. Certain sensitive programs, like **remote desktop**, can also exclusively be accessed through Tailscale. As we are restricted to free domains, subdomains are not available and for every app we need to explicitly provide a port in the URL. All apps run behind a **Caddy reverse proxy** to achieve encrypted traffic through **HTTPS** with minimal setup and automatic SSL certificate provisioning.
 
 > [!NOTE]
 > No personal settings or data are included in this repository, as it's purely for setup and not extended configuration.
@@ -23,7 +23,7 @@ The server runs on an old Turbo-X laptop from 2015 that originally came with Win
 
 # 📚 Contained Apps & Personal Use Cases
 
-In this section, I list every app present on the server, mostly in order of inclusion, and explain my reasoning behind its inclusion. This part does not go into how to setup these apps. For that, refer to the Setup section.
+In this section, I list every app present on the server, mostly in chronological order, and explain my reasoning behind its inclusion.
 
 # Caddy
 
@@ -45,7 +45,7 @@ When installed through Docker, Caddy gets its own custom bridge network. All oth
   <img src="README_ASSETS/noip.png" width="28%" />
 </p>
 
-For our No-IP domain to work without issue, we need to periodically update it with the public IP our server sees. One way to do this is through the router, but this isn't always reliable, nor is it supported by all models.
+For our No-IP domain to work without issue, we need to periodically update it with the public IP our server sees. One way to do this is through the router's admin interface, but this isn't always reliable, nor is it supported by all models.
 
 The best approach is to use the No-IP DUC, which is a daemon that runs on a LAN device and grabs your network's public IP. In our case, the DUC runs on the server itself.
 
@@ -92,9 +92,9 @@ Technically, a server is not required to run Syncthing, as it works sort of like
 
      - Even more conveniently, I can run my own instance of Syncthing's discovery server that supports Tailscale connections. So instead of specifying the server's Tailnet domain, I can simply configure the discovery servers per client to point to the Tailscale discovery server.
 
-- **Star topology gives a sense of control**: Syncthing has been tested to work very well in all-to-all scenarios, without any conflict errors or data loss. Nevertheless, I personally can't help but worry about the chaos this could introduce. Even if these fears are entirely unfounded (they are), perception matters a lot when it comes to trusting a program to handle your important files. Having one hub device establishes a clear authority and gives the illusion of predictability, as it allows the user to maintain a simple mental model about the flow of data.
+- **Star topology gives a sense of control**: Syncthing has been tested to work very well in all-to-all scenarios, without any conflict errors or data loss. Nevertheless, I personally can't help but worry about the chaos this could introduce. Even if these fears are entirely unfounded (they are), perception matters a lot when trusting a program to handle your important files. Having one hub device establishes a clear authority and gives the illusion of predictability, as it allows the user to maintain a simple mental model about the flow of data.
 
-- **Privacy**: Syncthing uses its own Device Identifiers to allow sync between two devices. Normally, Syncthing maps these device IDs to IPs through global discovery servers, where each Syncthing instance announces itself. This doesn't mean that those servers can steal your data, since everything is end-to-end encrypted, and the server don't even participate in file transfers nor can they force a pairing for syncing. However, they are able to track your IP over time, if this is something you're worried about. Having your own discovery server prevents this entirely.
+- **Privacy**: Syncthing uses its own Device Identifiers to allow sync between two devices. Normally, Syncthing maps these device IDs to IPs through global discovery servers, where each Syncthing instance announces itself. This doesn't mean that those servers can steal your data, since everything is end-to-end encrypted, and the servers don't even participate in file transfers nor can they force a pairing for syncing. However, they are able to track your IP over time, if this is something you're worried about. Having your own discovery server prevents this entirely.
 
 ## Immich
 
@@ -115,7 +115,7 @@ Immich is a private Google Photos replacement. It allows you to create albums of
 
 A few months ago, I noticed I had spent an unusual amount of money, all in one month. And the weirdest thing was, I couldn't even tell where it went. That's when I found out about Actual. 
 
-Actual Budget is an app for managing your finances. By default it uses [envelope budgeting](https://actualbudget.org/docs/getting-started/envelope-budgeting/), meaning that you create a  budget at the start of each month to distribute your available funds across multiple spending categories (envelopes), depending on how much you're willing to spend in each one (e.g. groceries). Depending on your real expenses on each category, you may either overspend and cover the "debt" from next month's total available money, or let excess money accumulate on that envelope, to spend the following months. Any income within the month can either be used to extend the envelope limits, or to be held for next month's budget, allowing you to build a buffer over time.
+Actual Budget is an app for managing your finances. By default it uses [envelope budgeting](https://actualbudget.org/docs/getting-started/envelope-budgeting/), meaning that you create a  budget at the start of each month to distribute your available funds across multiple spending categories (envelopes), depending on how much you're willing to spend in each one (e.g. groceries). Depending on your real expenses on each category, you may either overspend and cover the "debt" from next month's total available money, or let excess money accumulate on that envelope, to spend the following months. Any income within the month can either be used to extend the envelope limits, thus covering potential debts, or to be held for next month's budget, allowing you to build a buffer over time.
 
 Now forget about all of that, as I'm personally using it as a glorified Excel sheet.
 
@@ -135,7 +135,7 @@ For extra security, I have done the following:
 - Enabled the GUI login screen
 
 - Disabled the ability to sign up
-- Created `admin` and `user` users with the respective roles. Admins can publish and subscribe to any topic, whereas users have to be given explicit permissions. In my setup, the `user` can only subscribe to a main topic, but never publish
+- Created `admin` and `user` users with the respective roles. Admins can publish and subscribe to any topic, whereas users have to be given explicit permissions. In my setup, the `user` can only subscribe to a `main` topic, but never publish
 - Set default access to `deny-all`
 - We allow anonymous users to freely publish to UnifiedPush topics (starting with `up*`), because that's how the protocol works. This is not dangerous for the following reasons:
   - Ntfy's security model is based entirely on the topic name's complexity. It's essentially your password. As long as you keep that secret, nobody can publish. This also means that locking everything behind login is technically pointless (especially if you have proper access control), but I still wanted to do it
@@ -154,9 +154,9 @@ Using online tools for PDF-related operations, like concatenation, OCR and image
   <img src="README_ASSETS/freshrss.png" width="40%" />
 </p>
 
-I'm self-hosting the news. Because when you start self-hosting, apparently you have to do it for everything.
+I'm self-hosting the news. Because when you start self-hosting, you have to do it for everything.
 
-Fresh-RSS is a self-hosted RSS aggregator. You simply give the website URL, and if it has a valid RSS feed, it detects it automatically and creates a subscription. You can organize your feeds into various categories, depending on the type of news. I thought it could get me to be more interested about the news, as it requires more active participation than something like Google News.
+Fresh-RSS is a self-hosted RSS aggregator. You simply give the website URL, and if it has a valid RSS feed, it detects it automatically and creates a subscription. You can organize your feeds into various categories, depending on the type of news. I thought it could get me to be more interested about the news, as it requires more active participation than something like Google News. The verdict's still out on this.
 
 You can also use an [Android app](https://freshrss.github.io/FreshRSS/en/users/06_Mobile_access.html#access-via-mobile-app) to get the articles on your phone too. I'm personally using FeedMe, with the Google Reader API.
 
@@ -326,8 +326,8 @@ source ~/.bashrc
 go version
 ```
 
-## NoIP
-To setup a [NoIP](https://www.noip.com/) domain, first create an account. After that, go to the [dashboard](https://my.noip.com/) and create a hostname:
+## No-IP
+To setup a [No-IP](https://www.noip.com/) domain, first create an account. After that, go to the [dashboard](https://my.noip.com/) and create a hostname:
 
 <p align="center">
   <img src="README_ASSETS/guide-noip-1.png" width="80%" />
@@ -406,15 +406,15 @@ Now everything should work without issue.
 For completeness, know that Tailscale only allows the root user to issue certificates. As we're running Caddy through Docker, it already runs as root. However, if you were running it as a service, you'd have to edit `/etc/default/tailscaled` and add `TS_PERMIT_CERT_UID=caddy` in it.
 
 ## Tailscale API
-To register managed nodes to the Tailnet without the need for interactive install, we need to generate an [auth key](https://tailscale.com/docs/features/access-control/auth-keys). You can easily go to the [Keys section](https://console.tailscale.com/admin/settings/keys) of the Tailscal Admin page and create a reusable auth key there. After this, registering is as simple as:
+To register managed nodes to the Tailnet without the need for interactive install, we need to generate an [auth key](https://tailscale.com/docs/features/access-control/auth-keys). You can easily go to the [Keys section](https://console.tailscale.com/admin/settings/keys) of the Tailscale Admin page and create a reusable auth key there. After this, registering is as simple as:
 ```shell
 curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up --auth-key="tskey-abcdef1234"
 ```
 
-But what if we could generate them programmatically?
+But what if we could generate it programmatically?
 
-This is possible by using the Tailscale API. But in order to get access tokens for it, we need an [OAuth client](https://tailscale.com/docs/features/oauth-clients). Each OAuth client is scoped, meaning that it hands out tokens with specific permissions, only for specific APIs. Using these clients, we can request a temporary (expires after an hour) access token for any of Tailscale's APIs.
+This is possible by using the Tailscale API. But in order to get access tokens for the API, we need an [OAuth client](https://tailscale.com/docs/features/oauth-clients). Each OAuth client is scoped, meaning that it hands out tokens with specific permissions, only for specific APIs. Using these clients, we can request a temporary (expires after an hour) access token for any of Tailscale's APIs.
 
 To authenticate yourself and get an access key, you need **trust credentials** for that client, consisting of a **client_id** and **client_secret**. After that, it's as simple as making a typical HTTP POST request to `https://api.tailscale.com/api/v2/oauth/token` with these as the payload. But this is not important right now.
 
@@ -427,7 +427,7 @@ But before we create the clients, we need to create a [tag](https://console.tail
 
 Now back to the trust credentials page, create two new OAuth clients:
 - For the first one, go to `Devices > Core` and enable  the  `Read` permission
-- For the second one, go to `Keys > Auth Keys`, enable `Read`/`Write` permissions and give an option. Here, you also need to give the tag from earlier.
+- For the second one, go to `Keys > Auth Keys` and enable `Read`/`Write` permissions. Here, you also need to give the tag from earlier.
 
 Remember the IDs and secrets for both of these clients, as well as the tag.
 
@@ -443,10 +443,10 @@ To create the inventory, simply rename `inventory.ini.template` into `inventory.
 ## Config
 The config is where you specify each application's public port, as well as adjust various other settings. Below we describe some important keys:
 - **user**: The username of your server's main user. The user must already exist
-- **domain**: Your NoIP domain (the Tailscale domain is gathered automatically)
-- **use_noip_domain**: Enable NoIP domain in Caddy
+- **domain**: Your No-IP domain (the Tailscale domain is gathered automatically)
+- **use_noip_domain**: Enable No-IP domain in Caddy
 - **use_tailscale_domain**: Enable Tailscale domain in Caddy
-- **noip.check_interval**: Period for refreshing NoIP domain
+- **noip.check_interval**: Period for refreshing No-IP domain
 - **tailscale.tags**: Your **full** Tailscale tag from the "Tailscale API" step
 - **profile_pic**: Turns your server's login icon into a tomato
 
@@ -492,9 +492,9 @@ Most of the values in this file are self-explanatory; simply come up with some u
 - **actual_notif.api_key**: Essentially another password of your choosing, but for accessing my custom Actual Notification service. It's the value that goes in the `Authorization: Bearer <api>` header 
 - **freshrss.api_password**: Password that will be used by the Google Reader API to connect your Android device to FreshRSS. Essentially, **this takes the role of your password in the Android app**.
 
-## Reserved IP and Port Forwarding (NoIP)
+## Reserved IP and Port Forwarding (No-IP)
 
-If you're using NoIP, not only does your home need a static IP, but your computer inside the LAN does too, otherwise the router won't know where to forward requests. Find your network's gateway (usually something like 192.168.1.1) and enter the admin interface. This step can vary depending on the manufacturer.
+If you're using No-IP, not only does your home need a static IP, but your computer inside the LAN does too, otherwise the router won't know where to forward requests. Find your network's gateway (usually something like 192.168.1.1) and enter the admin interface. This step can vary depending on the manufacturer.
 
 Once there, you first want to go LAN settings and add a reserved IP. It can be anything you want, as long as it's within the subnet.
 
@@ -506,7 +506,7 @@ Also, we need to make our applications' ports public on the home router. This is
 In my Ansible setup, it is a good idea to keep public and private ports the same.
 
 > [!WARNING]
-> Caddy needs public access to port 443 to issue a certificate for your NoIP domain, so you need to expose that port as well. If you're using only Tailscale, you won't encounter this issue. 
+> Caddy needs public access to port 443 to issue a certificate for your No-IP domain, so you need to expose that port as well. If you're using only Tailscale, you won't encounter this issue. 
 
 # How to Run
 I made a file to allow for quicker execution of the playbook. Simply run the following:
@@ -519,11 +519,5 @@ To edit your `secrets.yml` file:
 make edit
 ```
 
-# Why
-
-### Why make a home server
-
-Besides, working on a home server is fun! You get to deploy all these cool apps that you can use in your everyday life. Especially for those that have an Android equivalent, it really makes your device feel like a power tool.
-
-### Why use Docker and Ansible
-
+# Closing remarks
+It was fun sharing the joys of self-hosting here. I hope this inspires you, too.
